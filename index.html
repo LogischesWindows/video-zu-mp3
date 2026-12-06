@@ -8,11 +8,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: knapp, freundlich, wie ein gutes Werkzeug in der Hosentasche.
-   IDEA: ein Kassetten-Einleger – oben die farbige Banderole, darunter die Titelliste.
-   PICTURE: das Werkzeug selbst – große Ablagefläche, darunter die Titel mit Wellenform.
+   IDEA: ein Kassetten-Einleger – oben die farbige Banderole, darunter die Titelliste mit Cover.
+   PICTURE: das Werkzeug selbst – Ablagefläche, darunter Titelkarten mit Wellenform und Cover-Regal.
    COLOUR and TYPE: Kobaltblau als Banderole, Weiß, Signalrosa als Akzent; Archivo breit 800 + Archivo.
    LAYOUT: eine ruhige Spalte bis 640px, Banderole randlos, Aktionen daumenfreundlich unten in jeder Karte. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f5fb,#0c0f1f);--card:light-dark(#fff,#161a33);--ink:light-dark(#10132a,#eef0ff);--mute:light-dark(#5a5f7d,#a3a8c8);--line:light-dark(#dde0ef,#272c4f);--band:#2340d8;--acc:#ff3d7f;--ok:#2340d8}
+:root{color-scheme:light dark;--bg:light-dark(#f4f5fb,#0c0f1f);--card:light-dark(#fff,#161a33);--soft:light-dark(#eef0f8,#1e2342);--ink:light-dark(#10132a,#eef0ff);--mute:light-dark(#5a5f7d,#a3a8c8);--line:light-dark(#dde0ef,#272c4f);--band:#2340d8;--acc:#ff3d7f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
@@ -22,7 +22,7 @@ h1{font:800 clamp(34px,9vw,52px)/1.02 Archivo,system-ui,sans-serif;font-stretch:
 header p{margin:0;max-width:30em;color:#dfe4ff}
 .reels{position:absolute;right:-30px;bottom:-60px;width:220px;opacity:.18;pointer-events:none}
 main{padding:0 max(5vw,18px) 48px;margin-top:-56px;position:relative}
-.drop{display:block;background:var(--card);border:2px dashed var(--line);border-radius:22px;padding:28px 20px;text-align:center;cursor:pointer;box-shadow:0 18px 40px -24px rgba(16,19,42,.45);transition:border-color .2s,transform .2s}
+.drop{display:block;background:var(--card);border:2px dashed var(--line);border-radius:22px;padding:28px 20px;text-align:center;cursor:pointer;box-shadow:0 18px 40px -24px rgba(16,19,42,.45);transition:border-color .2s}
 .drop:hover,.drop.over{border-color:var(--acc)}
 .drop:focus-within{outline:3px solid var(--acc);outline-offset:3px}
 .drop input{position:absolute;width:1px;height:1px;opacity:0}
@@ -30,21 +30,48 @@ main{padding:0 max(5vw,18px) 48px;margin-top:-56px;position:relative}
 .drop small{display:block;color:var(--mute);margin-top:12px;font-size:14px}
 .opts{display:flex;flex-wrap:wrap;gap:12px 18px;margin:20px 2px 8px;align-items:center}
 .opts label{font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center}
-select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+select,input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+input[type=text]{width:100%}
+input[type=text]:focus,select:focus{outline:3px solid color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:1px;border-color:var(--acc)}
 h2{font:600 15px/1.3 Archivo,sans-serif;color:var(--mute);margin:26px 2px 10px}
-.list{display:grid;gap:12px}
+.list{display:grid;gap:14px}
 .item{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .top{display:flex;gap:12px;align-items:flex-start}
-.ic{flex:none;width:42px;height:42px;border-radius:12px;background:var(--band);display:grid;place-items:center}
+.ic{flex:none;width:52px;height:52px;border-radius:10px;background:var(--band) center/cover no-repeat;display:grid;place-items:center;box-shadow:0 6px 14px -8px rgba(0,0,0,.5)}
+.ic.has svg{display:none}
 .nm{font-weight:600;overflow-wrap:anywhere;line-height:1.3}
-.meta{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 .bar{height:8px;border-radius:9px;background:var(--line);margin:14px 0 6px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:9px;transition:width .15s}
 .st{font-size:13px;color:var(--mute)}
 .st.err{color:#e0244f}
-canvas.wave{display:block;width:100%;height:46px;margin:12px 0 4px}
+canvas.wave{display:block;width:100%;height:42px;margin:12px 0 4px}
 audio{width:100%;margin:8px 0 4px;height:40px}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.tags{margin-top:12px;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fld span{display:block;font-size:13px;color:var(--mute);margin:0 0 4px 2px}
+.hint{font-size:13px;color:var(--mute);margin:0 2px}
+.hint b{color:var(--ink);font-weight:600}
+.sugs{display:grid;gap:6px}
+.sug{display:flex;gap:10px;align-items:center;text-align:left;background:var(--soft);color:var(--ink);border:1px solid transparent;padding:6px 10px 6px 6px;min-height:54px;font-weight:400;border-radius:12px;width:100%}
+.sug img{width:42px;height:42px;border-radius:6px;flex:none;object-fit:cover;background:var(--line)}
+.sug b{display:block;font-weight:600;font-size:15px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sug small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sug.on{border-color:var(--band);background:color-mix(in srgb,var(--band) 14%,var(--card))}
+.albhd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:6px 2px 0}
+.albhd b{font-size:15px}
+.albhd small{color:var(--mute);font-size:13px;white-space:nowrap}
+.grp{font-size:13px;color:var(--mute);margin:4px 2px -2px}
+.albs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.alb{background:none;border:0;padding:0;color:var(--ink);text-align:left;font-weight:400;min-height:0;border-radius:10px;position:relative}
+.alb img,.alb .none{display:block;width:100%;aspect-ratio:1;border-radius:8px;object-fit:cover;background:var(--soft);border:3px solid transparent}
+.alb .none{display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center;padding:8px}
+.alb span{display:block;font-size:12.5px;line-height:1.25;margin-top:5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.alb small{display:block;font-size:12px;color:var(--mute)}
+.alb.on img,.alb.on .none{border-color:var(--acc)}
+.alb.on::after{content:"";position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/16px no-repeat}
+.more{justify-self:start}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 button{font:inherit;font-weight:600;font-size:16px;border-radius:12px;min-height:46px;padding:10px 18px;cursor:pointer;border:0}
 button.save{background:var(--band);color:#fff;flex:1 1 200px}
 button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line)}
@@ -54,6 +81,7 @@ button:disabled{opacity:.5;cursor:default}
 .how{margin-top:30px;font-size:15px;color:var(--mute)}
 .how ol{padding-left:20px;margin:8px 0}
 .how b{color:var(--ink)}
+@media(max-width:420px){.row2{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -61,7 +89,7 @@ button:disabled{opacity:.5;cursor:default}
 <header>
   <div class="in">
     <h1>Video rein, MP3 raus.</h1>
-    <p>Wähle ein Video aus deiner Mediathek oder aus Dateien. Die Umwandlung passiert komplett auf deinem iPhone – nichts wird hochgeladen.</p>
+    <p>Wähle ein Video aus deiner Mediathek oder aus Dateien, gib Titel und Künstler an und such dir das Albumcover aus. Die Umwandlung passiert komplett auf deinem iPhone.</p>
   </div>
   <svg class="reels" viewBox="0 0 220 220" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="10"><circle cx="110" cy="110" r="96"/><circle cx="110" cy="110" r="36"/></g><g fill="#fff"><rect x="104" y="20" width="12" height="44" rx="6"/><rect x="104" y="156" width="12" height="44" rx="6"/><rect x="20" y="104" width="44" height="12" rx="6"/><rect x="156" y="104" width="44" height="12" rx="6"/></g></svg>
 </header>
@@ -93,12 +121,13 @@ button:disabled{opacity:.5;cursor:default}
   <div class="list" id="list"><div class="empty" id="empty">Noch nichts umgewandelt.</div></div>
 
   <div class="how">
-    <b>So landet die MP3 in „Dateien“</b>
+    <b>So geht’s</b>
     <ol>
-      <li>Nach der Umwandlung auf <b>In Dateien sichern</b> tippen.</li>
-      <li>Im Teilen-Menü <b>In Dateien sichern</b> wählen, Ordner aussuchen, <b>Sichern</b>.</li>
+      <li>Titel und Künstler eintippen – oder einen der Vorschläge antippen. Steht der Song schon im Dateinamen des Videos, wird er automatisch erkannt.</li>
+      <li>Aus den Alben des Künstlers das passende Cover antippen.</li>
+      <li><b>In Dateien sichern</b> tippen, im Teilen-Menü <b>In Dateien sichern</b> wählen, Ordner aussuchen, <b>Sichern</b>.</li>
     </ol>
-    Sehr lange Videos (über ca. 1 Stunde) brauchen viel Arbeitsspeicher – bei Abbrüchen lieber kürzere Clips nehmen.
+    Titel, Künstler, Album, Jahr und Cover werden in die MP3 geschrieben. Songdaten und Cover kommen aus der iTunes-Suche von Apple; dafür wird nur dein Suchtext gesendet, nie das Video. Sehr lange Videos (über ca. 1 Stunde) brauchen viel Arbeitsspeicher.
   </div>
 </main>
 
@@ -416,21 +445,18 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 {
 const $ = s => document.querySelector(s);
 const list = $('#list'), empty = $('#empty'), input = $('#file'), drop = $('#drop');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
-// Speichern: im Claude-Viewer über die downloads-Fähigkeit, sonst Teilen-Menü bzw. Download-Link
 let dlP = Promise.resolve(null);
 try { if (window.claude && claude.use) dlP = claude.use('downloads').catch(() => null); } catch (e) {}
 
-// Encoder-Worker aus dem eingebetteten lamejs
+/* ---------- MP3-Encoder im Worker ---------- */
 const workerSrc = document.getElementById('lamesrc').textContent + `
-;
-onmessage = e => {
+;onmessage = e => {
   const {l, r, sr, kbps} = e.data;
-  const ch = r ? 2 : 1;
-  const enc = new lamejs.Mp3Encoder(ch, sr, kbps);
+  const enc = new lamejs.Mp3Encoder(r ? 2 : 1, sr, kbps);
   const toI16 = f => { const o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) { let s = f[i]; s = s < -1 ? -1 : s > 1 ? 1 : s; o[i] = s < 0 ? s * 32768 : s * 32767; } return o; };
-  const L = toI16(l), R = r ? toI16(r) : null;
-  const parts = [], blk = 1152 * 20;
+  const L = toI16(l), R = r ? toI16(r) : null, parts = [], blk = 1152 * 20;
   let last = 0;
   for (let i = 0; i < L.length; i += blk) {
     const a = L.subarray(i, i + blk);
@@ -447,8 +473,50 @@ const workerURL = URL.createObjectURL(new Blob([workerSrc], {type: 'text/javascr
 
 const fmtSize = b => b > 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
 const fmtTime = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
-const baseName = n => (n.replace(/\.[^.]+$/, '') || 'audio').replace(/[\\/:*?"<>|]+/g, '_');
+const stripExt = n => n.replace(/\.[^.]+$/, '');
+const safeName = n => (n || 'audio').replace(/[\\/:*?"<>|]+/g, '_').trim() || 'audio';
 
+/* ---------- Erkennung: Metadaten im Video, sonst Dateiname ---------- */
+function readMp4Tags(buf) {
+  const u = new Uint8Array(buf), out = {}, win = 4 << 20;
+  const zones = u.length <= win * 2 ? [[0, u.length]] : [[0, win], [u.length - win, u.length]];
+  const find = (key, name) => {
+    for (const [a, b] of zones) for (let i = a + 4; i < b - 24; i++) {
+      if (u[i] === 0xA9 && u[i + 1] === key[0] && u[i + 2] === key[1] && u[i + 3] === key[2] &&
+          u[i + 8] === 100 && u[i + 9] === 97 && u[i + 10] === 116 && u[i + 11] === 97) {
+        const sz = (u[i + 4] << 24 | u[i + 5] << 16 | u[i + 6] << 8 | u[i + 7]) >>> 0;
+        if (sz < 17 || sz > 1024) continue;
+        const t = new TextDecoder().decode(u.subarray(i + 20, i + 4 + sz)).trim();
+        if (t) { out[name] = t; return; }
+      }
+    }
+  };
+  find([110, 97, 109], 'title'); find([65, 82, 84], 'artist');
+  return out;
+}
+function guessFromName(name) {
+  let n = stripExt(name).replace(/_/g, ' ');
+  if (/^(img|vid|mov|rpreplay|screenrecording|bildschirmaufnahme|trim|pxl|dsc|full\s?size|video|clip)\b/i.test(n) || /^[\d\s\-:.]+$/.test(n) || /^[0-9a-f]{8}-[0-9a-f]{4}/i.test(n)) return {};
+  n = n.replace(/[\[(【][^\])】]*(official|video|audio|lyric|lyrics|hd|4k|visuali[sz]er|music|clip|mv|remaster)[^\])】]*[\])】]/gi, '')
+       .replace(/\b(official (music )?video|lyrics?|audio|hd|4k)\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+  const m = n.match(/^(.+?)\s+[-–—]\s+(.+)$/);
+  if (m) return {artist: m[1].trim(), title: m[2].trim().replace(/\s*[-–—]\s*$/, '')};
+  return n ? {title: n} : {};
+}
+
+/* ---------- iTunes-Suche ---------- */
+const it = async (path, params) => {
+  const q = new URLSearchParams({country: 'DE', ...params});
+  const r = await fetch(`https://itunes.apple.com/${path}?${q}`);
+  if (!r.ok) throw new Error('http');
+  return (await r.json()).results || [];
+};
+const art = (u, px) => u ? u.replace(/\/\d+x\d+bb\.(jpg|png)$/, `/${px}x${px}bb.jpg`) : '';
+const year = d => d ? String(d).slice(0, 4) : '';
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const albumKind = c => /\s-\s(single|ep)$/i.test(c.collectionName) || c.trackCount <= 3 ? 'single' : 'album';
+
+/* ---------- Ablauf pro Datei ---------- */
 let queue = Promise.resolve();
 function addFiles(files) {
   for (const f of files) {
@@ -461,14 +529,12 @@ function makeItem(f) {
   empty.hidden = true;
   const el = document.createElement('div');
   el.className = 'item';
-  el.innerHTML = `<div class="top"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div><div><div class="nm"></div><div class="meta"></div></div></div><div class="bar"><i></i></div><div class="st" role="status">Wartet …</div>`;
-  el.querySelector('.nm').textContent = baseName(f.name) + '.mp3';
+  el.innerHTML = `<div class="top"><div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div><div><div class="nm"></div><div class="meta"></div></div></div><div class="bar"><i></i></div><div class="st" role="status">Wartet …</div>`;
+  el.querySelector('.nm').textContent = stripExt(f.name);
   el.querySelector('.meta').textContent = 'Quelle: ' + f.name + ' · ' + fmtSize(f.size);
   list.prepend(el);
   return {
-    el,
-    bar: el.querySelector('.bar i'),
-    st: el.querySelector('.st'),
+    el, bar: el.querySelector('.bar i'), st: el.querySelector('.st'),
     set(p, t) { if (p != null) this.bar.style.width = (p * 100).toFixed(1) + '%'; if (t) this.st.textContent = t; },
     fail(t) { this.st.textContent = t; this.st.classList.add('err'); this.bar.style.background = '#e0244f'; }
   };
@@ -488,6 +554,11 @@ async function convert(f, ui) {
   try {
     ui.set(0.03, 'Video wird gelesen …');
     const buf = await f.arrayBuffer();
+    let guess = {};
+    try { guess = readMp4Tags(buf); } catch (e) {}
+    const g2 = guessFromName(f.name);
+    guess = {title: guess.title || g2.title || '', artist: guess.artist || g2.artist || ''};
+    const tagsUI = makeTags(ui, guess);
     ui.set(0.08, 'Tonspur wird ausgelesen …');
     let ab;
     try { ab = await decode(buf); }
@@ -501,18 +572,174 @@ async function convert(f, ui) {
     ui.set(0.12, `Wird zu MP3 umgewandelt … (${fmtTime(ab.duration)})`);
     const blob = await new Promise((res, rej) => {
       const w = new Worker(workerURL);
-      w.onmessage = e => {
-        if (e.data.done) { w.terminate(); res(e.data.done); }
-        else ui.set(0.12 + e.data.p * 0.86);
-      };
-      w.onerror = e => { w.terminate(); rej(new Error('Umwandlung fehlgeschlagen.')); };
+      w.onmessage = e => { if (e.data.done) { w.terminate(); res(e.data.done); } else ui.set(0.12 + e.data.p * 0.86); };
+      w.onerror = () => { w.terminate(); rej(new Error('Umwandlung fehlgeschlagen.')); };
       w.postMessage({l, r, sr: ab.sampleRate, kbps}, r ? [l.buffer, r.buffer] : [l.buffer]);
     });
     ui.set(1, `Fertig · ${fmtTime(ab.duration)} · ${fmtSize(blob.size)} · ${kbps} kbit/s ${two ? 'Stereo' : 'Mono'}`);
-    finish(ui, blob, baseName(f.name) + '.mp3', peaks);
+    finish(ui, blob, peaks, tagsUI);
   } catch (e) {
     ui.fail(e.message && /[a-zäöü]/.test(e.message) && !/^\w+Error/.test(e.message) ? e.message : 'Das hat nicht geklappt. Evtl. ist die Datei zu groß.');
   }
+}
+
+/* ---------- Titel, Künstler, Album ---------- */
+function makeTags(ui, guess) {
+  const box = document.createElement('div');
+  box.className = 'tags';
+  box.innerHTML = `
+    <div class="row2">
+      <label class="fld"><span>Titel</span><input type="text" class="t" autocomplete="off" placeholder="z. B. Blinding Lights"></label>
+      <label class="fld"><span>Künstler</span><input type="text" class="a" autocomplete="off" placeholder="z. B. The Weeknd"></label>
+    </div>
+    <p class="hint sh" hidden></p>
+    <div class="sugs"></div>
+    <div class="albwrap" hidden>
+      <div class="albhd"><b></b><small></small></div>
+      <div class="albbody" style="display:grid;gap:10px;margin-top:8px"></div>
+    </div>`;
+  ui.el.appendChild(box);
+  const T = box.querySelector('.t'), A = box.querySelector('.a'), sh = box.querySelector('.sh'),
+        sugs = box.querySelector('.sugs'), wrap = box.querySelector('.albwrap'), body = box.querySelector('.albbody');
+  T.value = guess.title; A.value = guess.artist;
+  const st = {artistId: null, artistName: '', album: null, track: null, genre: '', cover: null, auto: !!(guess.title || guess.artist)};
+  const icon = ui.el.querySelector('.ic'), nm = ui.el.querySelector('.nm');
+  const showName = () => { nm.textContent = (A.value.trim() ? A.value.trim() + ' – ' : '') + (T.value.trim() || 'Ohne Titel'); };
+  showName();
+
+  const hint = (h) => { sh.hidden = !h; sh.innerHTML = h || ''; };
+
+  let sTimer, sSeq = 0;
+  async function searchSongs() {
+    const q = (A.value + ' ' + T.value).trim();
+    if (q.length < 2) { sugs.innerHTML = ''; return; }
+    const my = ++sSeq;
+    let res;
+    try {
+      const seenS = new Set();
+      res = (await it('search', {term: q, entity: 'song', limit: 15}))
+        .filter(s => { const k = norm(s.trackName) + '|' + norm(s.artistName) + '|' + norm(s.collectionName); if (seenS.has(k)) return false; seenS.add(k); return true; })
+        .slice(0, 5);
+    }
+    catch (e) { if (my === sSeq) hint('Die Song-Suche ist gerade nicht erreichbar. Titel und Künstler werden trotzdem gespeichert.'); return; }
+    if (my !== sSeq) return;
+    if (!res.length) { sugs.innerHTML = ''; hint('Keine Treffer – prüf die Schreibweise. Titel und Künstler werden trotzdem so gespeichert.'); return; }
+    hint('Meintest du einen dieser Songs? Antippen übernimmt Titel, Künstler und Album.');
+    sugs.innerHTML = res.map((s, i) => `<button type="button" class="sug" data-i="${i}"><img alt="" loading="lazy" src="${esc(art(s.artworkUrl100, 100))}"><span><b>${esc(s.trackName)}</b><small>${esc(s.artistName)} · ${esc(s.collectionName)}${s.releaseDate ? ' · ' + esc(year(s.releaseDate)) : ''}</small></span></button>`).join('');
+    sugs.querySelectorAll('.sug').forEach(b => b.onclick = () => pickSong(res[+b.dataset.i], b));
+    if (st.auto) {
+      st.auto = false;
+      const want = norm(T.value), top = res.find(s => want && (norm(s.trackName).includes(want) || want.includes(norm(s.trackName))));
+      if (top) { pickSong(top, sugs.querySelector(`[data-i="${res.indexOf(top)}"]`)); hint('<b>Erkannt:</b> ' + esc(top.trackName) + ' von ' + esc(top.artistName) + '. Stimmt nicht? Tipp einen anderen Vorschlag an oder ändere die Felder.'); }
+    }
+  }
+  function pickSong(s, btn) {
+    sugs.querySelectorAll('.sug').forEach(b => b.classList.toggle('on', b === btn));
+    T.value = s.trackName; A.value = s.artistName; showName();
+    st.track = s; st.genre = s.primaryGenreName || '';
+    loadAlbums(s.artistId, s.artistName, s.collectionId);
+  }
+
+  let aTimer, aSeq = 0;
+  async function loadAlbums(artistId, artistName, preselect) {
+    const my = ++aSeq;
+    wrap.hidden = false;
+    wrap.querySelector('.albhd b').textContent = 'Alben von ' + artistName;
+    wrap.querySelector('.albhd small').textContent = 'lädt …';
+    let res;
+    try {
+      if (!artistId) {
+        const ar = await it('search', {term: artistName, entity: 'musicArtist', limit: 1});
+        if (my !== aSeq) return;
+        if (!ar.length) { wrap.querySelector('.albhd small').textContent = 'Künstler nicht gefunden'; body.innerHTML = ''; return; }
+        artistId = ar[0].artistId; artistName = ar[0].artistName;
+        wrap.querySelector('.albhd b').textContent = 'Alben von ' + artistName;
+      }
+      res = await it('lookup', {id: artistId, entity: 'album', limit: 200});
+    } catch (e) { if (my === aSeq) { wrap.querySelector('.albhd small').textContent = 'nicht erreichbar'; body.innerHTML = ''; } return; }
+    if (my !== aSeq) return;
+    st.artistId = artistId; st.artistName = artistName;
+    const seen = new Set(), albums = res.filter(c => c.wrapperType === 'collection' && c.artworkUrl100)
+      .sort((a, b) => (b.collectionExplicitness === 'explicit') - (a.collectionExplicitness === 'explicit'))
+      .filter(c => { const k = norm(c.collectionName); if (seen.has(k)) return false; seen.add(k); return true; })
+      .sort((a, b) => String(b.releaseDate).localeCompare(String(a.releaseDate)));
+    if (preselect && !albums.some(c => c.collectionId === preselect) && st.track && st.track.collectionId === preselect) {
+      const twin = albums.find(c => norm(c.collectionName) === norm(st.track.collectionName));
+      if (twin) { preselect = twin.collectionId; st.track = {...st.track, collectionId: twin.collectionId}; }
+      else albums.unshift({collectionId: preselect, collectionName: st.track.collectionName, artworkUrl100: st.track.artworkUrl100, releaseDate: st.track.releaseDate, trackCount: st.track.trackCount, artistName: st.track.artistName});
+    }
+    wrap.querySelector('.albhd small').textContent = albums.length + ' Veröffentlichungen';
+    const full = albums.filter(c => albumKind(c) === 'album'), singles = albums.filter(c => albumKind(c) === 'single');
+    const SHOW = 9;
+    for (const g of [full, singles]) { const k = g.findIndex(c => c.collectionId === preselect); if (k > 0) g.unshift(...g.splice(k, 1)); }
+    const tile = (c, i) => `<button type="button" class="alb" data-id="${esc(c.collectionId)}"${i >= SHOW ? ' hidden' : ''}><img alt="" loading="lazy" src="${esc(art(c.artworkUrl100, 200))}"><span>${esc(c.collectionName.replace(/\s-\s(Single|EP)$/i, ''))}</span><small>${esc(year(c.releaseDate))}</small></button>`;
+    body.innerHTML =
+      (full.length ? `<div class="grp">Alben</div><div class="albs">${full.map(tile).join('')}</div>` : '') +
+      (full.length > SHOW ? `<button type="button" class="ghost more">Alle ${full.length} Alben zeigen</button>` : '') +
+      (singles.length ? `<div class="grp">Singles &amp; EPs</div><div class="albs">${singles.map(tile).join('')}</div>` : '') +
+      (singles.length > SHOW ? `<button type="button" class="ghost more">Alle ${singles.length} Singles &amp; EPs zeigen</button>` : '') +
+      `<div class="albs"><button type="button" class="alb" data-id="none"><div class="none">Ohne Cover</div></button></div>`;
+    body.querySelectorAll('.more').forEach(m => m.onclick = () => { m.previousElementSibling.querySelectorAll('.alb[hidden]').forEach(x => x.hidden = false); m.remove(); });
+    const byId = new Map(albums.map(c => [String(c.collectionId), c]));
+    body.querySelectorAll('.alb').forEach(b => b.onclick = () => selectAlbum(byId.get(b.dataset.id) || null));
+    selectAlbum(preselect ? byId.get(String(preselect)) || null : null, !!preselect);
+  }
+  function selectAlbum(c, scroll) {
+    st.album = c;
+    body.querySelectorAll('.alb').forEach(b => b.classList.toggle('on', c ? b.dataset.id === String(c.collectionId) : false));
+    if (c) {
+      const u = art(c.artworkUrl100, 600);
+      st.cover = fetch(u).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+      icon.style.backgroundImage = `url("${u.replace(/"/g, '%22')}")`; icon.classList.add('has');
+      if (scroll) { const on = body.querySelector('.alb.on'); on && on.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+    } else { st.cover = null; icon.style.backgroundImage = ''; icon.classList.remove('has'); }
+  }
+
+  T.addEventListener('input', () => { showName(); st.track = null; clearTimeout(sTimer); sTimer = setTimeout(searchSongs, 450); });
+  A.addEventListener('input', () => {
+    showName(); st.track = null; clearTimeout(sTimer); sTimer = setTimeout(searchSongs, 450);
+    clearTimeout(aTimer); st.artistId = null;
+    aTimer = setTimeout(() => { if (A.value.trim().length > 1) loadAlbums(null, A.value.trim(), null); else { wrap.hidden = true; selectAlbum(null); } }, 800);
+  });
+  if (T.value || A.value) searchSongs().then(() => { if (!st.track && !st.artistId && A.value.trim()) loadAlbums(null, A.value.trim(), null); });
+  else hint('Gib Titel und Künstler ein – passende Songs und Alben erscheinen hier.');
+
+  return {
+    async collect() {
+      const c = st.album, tr = st.track;
+      return {
+        title: T.value.trim(), artist: A.value.trim(),
+        album: c ? c.collectionName : '', albumArtist: c ? (c.artistName || A.value.trim()) : '',
+        year: year((c || tr || {}).releaseDate),
+        track: tr && c && tr.collectionId === c.collectionId && tr.trackNumber ? tr.trackNumber + (tr.trackCount ? '/' + tr.trackCount : '') : '',
+        genre: st.genre || (c && c.primaryGenreName) || '',
+        cover: st.cover ? await st.cover : null
+      };
+    }
+  };
+}
+
+/* ---------- ID3v2.3-Tags ---------- */
+function id3(t) {
+  const frames = [];
+  const be32 = n => [n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255];
+  const frame = (id, data) => { frames.push(new Uint8Array([...id].map(c => c.charCodeAt(0)).concat(be32(data.length), [0, 0]))); frames.push(data); };
+  const text = (id, s) => {
+    if (!s) return;
+    const d = new Uint8Array(3 + s.length * 2); d[0] = 1; d[1] = 0xFF; d[2] = 0xFE;
+    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); d[3 + i * 2] = c & 255; d[4 + i * 2] = c >> 8; }
+    frame(id, d);
+  };
+  text('TIT2', t.title); text('TPE1', t.artist); text('TALB', t.album); text('TPE2', t.albumArtist);
+  text('TYER', t.year); text('TRCK', t.track); text('TCON', t.genre);
+  if (t.cover && t.cover.byteLength) {
+    const head = new TextEncoder().encode('\0image/jpeg\0\x03\0');
+    const d = new Uint8Array(head.length + t.cover.byteLength); d.set(head); d.set(new Uint8Array(t.cover), head.length);
+    frame('APIC', d);
+  }
+  const size = frames.reduce((n, f) => n + f.length, 0);
+  const h = new Uint8Array([73, 68, 51, 3, 0, 0, size >> 21 & 127, size >> 14 & 127, size >> 7 & 127, size & 127]);
+  return [h, ...frames];
 }
 
 function wavePeaks(d, n) {
@@ -521,7 +748,6 @@ function wavePeaks(d, n) {
   const mx = Math.max(...out, 0.0001);
   return out.map(v => v / mx);
 }
-
 function drawWave(c, peaks) {
   const draw = () => {
     const dpr = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
@@ -530,51 +756,54 @@ function drawWave(c, peaks) {
     const g = c.getContext('2d'); g.scale(dpr, dpr);
     g.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--band').trim() || '#2340d8';
     const n = Math.max(20, Math.floor(W / 4)), bw = W / n;
-    for (let i = 0; i < n; i++) {
-      const v = peaks[Math.floor(i / n * peaks.length)] || 0, h = Math.max(2, v * H);
-      g.fillRect(i * bw + 0.5, (H - h) / 2, Math.max(1, bw - 1.5), h);
-    }
+    for (let i = 0; i < n; i++) { const v = peaks[Math.floor(i / n * peaks.length)] || 0, h = Math.max(2, v * H); g.fillRect(i * bw + 0.5, (H - h) / 2, Math.max(1, bw - 1.5), h); }
   };
   const ro = new ResizeObserver(draw); ro.observe(c);
 }
 
-function finish(ui, blob, name, peaks) {
+function finish(ui, blob, peaks, tagsUI) {
   ui.el.querySelector('.bar').remove();
   const c = document.createElement('canvas'); c.className = 'wave'; c.setAttribute('aria-hidden', 'true');
   ui.el.insertBefore(c, ui.st);
   drawWave(c, peaks);
   const url = URL.createObjectURL(blob);
   const au = document.createElement('audio'); au.controls = true; au.preload = 'metadata'; au.src = url;
-  ui.el.appendChild(au);
+  ui.el.insertBefore(au, ui.st.nextSibling);
   const acts = document.createElement('div'); acts.className = 'acts';
   acts.innerHTML = `<button class="save" type="button">In Dateien sichern</button><button class="ghost" type="button">Entfernen</button>`;
   ui.el.appendChild(acts);
   const [save, del] = acts.querySelectorAll('button');
-  save.onclick = () => saveFile(blob, name, url, ui);
+  save.onclick = async () => {
+    save.disabled = true;
+    try {
+      const t = await tagsUI.collect();
+      const name = safeName(t.artist && t.title ? `${t.artist} - ${t.title}` : t.title || ui.el.querySelector('.meta').textContent.replace(/^Quelle: (.*) · .*$/, '$1').replace(/\.[^.]+$/, '')) + '.mp3';
+      const tagged = new Blob([...id3(t), blob], {type: 'audio/mpeg'});
+      await saveFile(tagged, name, ui, !!t.cover);
+    } finally { save.disabled = false; }
+  };
   del.onclick = () => { URL.revokeObjectURL(url); ui.el.remove(); if (!list.querySelector('.item')) empty.hidden = false; };
 }
 
-async function saveFile(blob, name, url, ui) {
+async function saveFile(blob, name, ui, hasCover) {
   const msg = t => { ui.st.classList.remove('err'); ui.st.textContent = t; };
+  const ok = 'Gesichert: ' + name + (hasCover ? ' (mit Cover)' : '');
   const dl = await dlP;
   if (dl) {
-    try { await dl.save({filename: name, data: blob}); msg('Gesichert: ' + name); return; }
+    try { await dl.save({filename: name, data: blob}); msg(ok); return; }
     catch (e) {
       if (e && e.code === 'declined') return msg('Speichern abgebrochen.');
       if (e && e.code === 'rate_limited') return msg('Kurz warten und nochmal tippen.');
       if (e && e.code === 'host_unavailable') return ui.fail('Diese App kann keine Dateien sichern – öffne die Seite in Safari.');
-      // sonst: auf Teilen/Download ausweichen
     }
   }
   try {
     const file = new File([blob], name, {type: 'audio/mpeg'});
-    if (navigator.canShare && navigator.canShare({files: [file]})) {
-      await navigator.share({files: [file], title: name});
-      return msg('Gesichert: ' + name);
-    }
+    if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file]}); return msg(ok); }
   } catch (e) { if (e && e.name === 'AbortError') return msg('Speichern abgebrochen.'); }
-  const a = document.createElement('a'); a.href = url; a.download = name;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   msg('Download gestartet – zu finden in Dateien › Downloads.');
 }
 

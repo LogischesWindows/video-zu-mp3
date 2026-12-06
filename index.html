@@ -103,10 +103,10 @@ button:disabled{opacity:.5;cursor:default}
   <div class="opts">
     <label for="kbps">Qualität
       <select id="kbps">
-        <option value="128">128 kbit/s · klein</option>
-        <option value="192" selected>192 kbit/s · gut</option>
+        <option value="320" selected>320 kbit/s · beste</option>
         <option value="256">256 kbit/s · sehr gut</option>
-        <option value="320">320 kbit/s · maximal</option>
+        <option value="192">192 kbit/s · gut</option>
+        <option value="128">128 kbit/s · klein</option>
       </select>
     </label>
     <label for="chan">Kanäle
@@ -444,6 +444,8 @@ a.length>D&&(D=a.length,p=0|1.25*D+7200,r=new Int8Array(p));a=u.lame_encode_buff
 <script>
 {
 const $ = s => document.querySelector(s);
+try { const k = localStorage.getItem('v2m-kbps'), c = localStorage.getItem('v2m-chan'); if (k) $('#kbps').value = k; if (c) $('#chan').value = c; } catch (e) {}
+['kbps', 'chan'].forEach(id => $('#' + id).addEventListener('change', e => { try { localStorage.setItem('v2m-' + id, e.target.value); } catch (x) {} }));
 const list = $('#list'), empty = $('#empty'), input = $('#file'), drop = $('#drop');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
@@ -540,9 +542,31 @@ function makeItem(f) {
   };
 }
 
-function decode(buf) {
+/* Tonspur-Infos aus MP4/MOV: Abtastrate (mp4a) und Bitrate (esds) */
+function audioInfo(buf) {
+  const u = new Uint8Array(buf), win = 4 << 20, out = {};
+  const zones = u.length <= win * 2 ? [[0, u.length]] : [[0, win], [u.length - win, u.length]];
+  const at = (i, s) => u[i] === s.charCodeAt(0) && u[i + 1] === s.charCodeAt(1) && u[i + 2] === s.charCodeAt(2) && u[i + 3] === s.charCodeAt(3);
+  const u32 = i => (u[i] << 24 | u[i + 1] << 16 | u[i + 2] << 8 | u[i + 3]) >>> 0;
+  for (const [a, b] of zones) for (let i = a; i < b - 64; i++) {
+    if (!out.sr && at(i, 'mp4a')) {
+      const sr = u[i + 28] << 8 | u[i + 29];
+      if ([8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000].includes(sr)) out.sr = sr;
+    }
+    if (!out.kbps && at(i, 'esds')) {
+      let j = i + 8;
+      const len = () => { let n = 0, k = 0, c; do { c = u[j++]; n = n << 7 | c & 127; } while (c & 128 && ++k < 4); return n; };
+      if (u[j++] === 3) { len(); const fl = u[j + 2]; j += 3; if (fl & 128) j += 2; if (fl & 64) j += 1 + u[j]; if (fl & 32) j += 2;
+        if (u[j++] === 4) { len(); const avg = u32(j + 9), max = u32(j + 5), br = avg || max; if (br > 8000 && br < 2e6) out.kbps = Math.round(br / 1000); } }
+    }
+    if (out.sr && out.kbps) break;
+  }
+  return out;
+}
+
+function decode(buf, rate) {
   const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  const ctx = new OAC(2, 44100, 44100);
+  const ctx = new OAC(2, rate, rate);
   return new Promise((res, rej) => {
     const p = ctx.decodeAudioData(buf, res, e => rej(e || new Error('decode')));
     if (p && p.catch) p.catch(rej);
@@ -559,15 +583,22 @@ async function convert(f, ui) {
     const g2 = guessFromName(f.name);
     guess = {title: guess.title || g2.title || '', artist: guess.artist || g2.artist || ''};
     const tagsUI = makeTags(ui, guess);
+    let info = {};
+    try { info = audioInfo(buf); } catch (e) {}
     ui.set(0.08, 'Tonspur wird ausgelesen …');
     let ab;
-    try { ab = await decode(buf); }
+    // in Original-Abtastrate dekodieren: kein verlustbehaftetes Umrechnen (Videos haben meist 48 kHz)
+    try { ab = await decode(buf, info.sr || 48000); }
     catch (e) { throw new Error('Keine lesbare Tonspur gefunden. Hat das Video Ton?'); }
     if (!ab || !ab.length) throw new Error('Das Video enthält keinen Ton.');
     const two = stereo && ab.numberOfChannels > 1;
     let l = ab.getChannelData(0).slice(), r = null;
     if (two) r = ab.getChannelData(1).slice();
     else if (ab.numberOfChannels > 1) { const b = ab.getChannelData(1); for (let i = 0; i < l.length; i++) l[i] = (l[i] + b[i]) / 2; }
+    // Übersteuerung vermeiden: statt hart abzuschneiden minimal leiser machen
+    let pk = 0;
+    for (const c of r ? [l, r] : [l]) for (let i = 0; i < c.length; i++) { const v = c[i] < 0 ? -c[i] : c[i]; if (v > pk) pk = v; }
+    if (pk > 0.999) { const g = 0.999 / pk; for (const c of r ? [l, r] : [l]) for (let i = 0; i < c.length; i++) c[i] *= g; }
     const peaks = wavePeaks(l, 160);
     ui.set(0.12, `Wird zu MP3 umgewandelt … (${fmtTime(ab.duration)})`);
     const blob = await new Promise((res, rej) => {
@@ -576,7 +607,13 @@ async function convert(f, ui) {
       w.onerror = () => { w.terminate(); rej(new Error('Umwandlung fehlgeschlagen.')); };
       w.postMessage({l, r, sr: ab.sampleRate, kbps}, r ? [l.buffer, r.buffer] : [l.buffer]);
     });
-    ui.set(1, `Fertig · ${fmtTime(ab.duration)} · ${fmtSize(blob.size)} · ${kbps} kbit/s ${two ? 'Stereo' : 'Mono'}`);
+    ui.set(1, `Fertig · ${fmtTime(ab.duration)} · ${fmtSize(blob.size)} · ${kbps} kbit/s ${two ? 'Stereo' : 'Mono'} · ${(ab.sampleRate / 1000).toString().replace('.', ',')} kHz`
+      + (info.kbps ? ` · Ton im Video: ${info.kbps} kbit/s` : ''));
+    if (info.kbps && info.kbps < 128) {
+      const w = document.createElement('div'); w.className = 'st';
+      w.textContent = `Hinweis: Der Ton im Video ist schon stark komprimiert (${info.kbps} kbit/s). Besser als das Original kann die MP3 nicht klingen.`;
+      ui.st.after(w);
+    }
     finish(ui, blob, peaks, tagsUI);
   } catch (e) {
     ui.fail(e.message && /[a-zäöü]/.test(e.message) && !/^\w+Error/.test(e.message) ? e.message : 'Das hat nicht geklappt. Evtl. ist die Datei zu groß.');
